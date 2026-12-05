@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Maisha AI — A little clarity, every day</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}">
+  <script id="initial-state" type="application/json">{{ initial_state | tojson }}</script>
+  <script src="{{ url_for('static', filename='speech.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='chat.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='translator.js') }}" defer></script>
+</head>
+<body>
+  <aside id="sidebar" aria-label="Conversations">
+    <a class="brand" href="/" aria-label="Maisha AI home"><span class="brand-mark">m</span> maisha<span class="brand-ai">AI</span></a>
+    <button class="new-chat" id="new-chat"><span>＋</span> New conversation <kbd>Ctrl K</kbd></button>
+    <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search your chats" aria-label="Search conversations"></label>
+    <div class="section-label">YOUR CONVERSATIONS</div>
+    <nav id="chat-list" aria-label="Saved chats"></nav>
+    <div class="sidebar-footer"><span class="profile">Y</span><div>Your space<small>Saved on this browser</small></div><button id="theme" class="icon-button" aria-label="Toggle light or dark theme">◐</button></div>
+  </aside>
+  <button id="overlay" aria-label="Close sidebar" hidden></button>
+  <main>
+    <header><div class="header-left"><button id="menu" class="icon-button" aria-label="Toggle conversations" aria-expanded="false">☰</button><span>Maisha AI</span><span class="model-tag">{{ initial_state.model }}</span></div><div class="header-tools"><button id="open-translator" class="voice-settings-button" type="button">Translate</button><button id="speech-settings" class="voice-settings-button" type="button" aria-label="Voice settings">Voice settings</button></div></header>
+    <div id="conversation" class="conversation" role="log" aria-label="Conversation" aria-live="polite"></div>
+    <section class="composer-area" aria-label="Message composer">
+      <div id="speech-player" class="speech-player" aria-label="Read aloud controls" hidden>
+        <div class="speech-info"><span id="speech-status" role="status">Ready to read</span><progress id="speech-progress" max="1" value="0" aria-label="Reading progress"></progress></div>
+        <button id="speech-pause" type="button" aria-label="Pause reading">Pause</button><button id="speech-stop" type="button" aria-label="Stop reading">Stop</button>
+      </div>
+      <p id="speech-notice" class="speech-notice" role="status"></p>
+      <div id="error" class="error" role="alert" hidden><span id="error-text"></span><button id="retry" type="button">Try again</button></div>
+      <form id="composer">
+        <label class="sr-only" for="message">Message Maisha AI</label>
+        <textarea id="message" name="message" placeholder="Ask anything, or think out loud…" rows="1" maxlength="32000" required></textarea>
+        <div class="composer-bottom"><span id="status" role="status">Reasoning enabled</span><span class="keyboard-hint">Shift + Enter for a new line</span><button id="send" type="submit" disabled>Send <span aria-hidden="true">＋</span></button></div>
+      </form>
+      <p class="disclaimer">Maisha AI can make mistakes. Check important information.</p>
+    </section>
+  </main>
+  <dialog id="translator-dialog" aria-labelledby="translator-title">
+    <div class="translator-heading"><h2 id="translator-title">English to Kiswahili</h2><button id="translator-close" class="icon-button" type="button" aria-label="Close translator">×</button></div>
+    <p class="voice-help">Translate English into Kiswahili using a free AI model. Text is sent to OpenRouter.</p>
+    <form id="translator-form"><label for="translator-source">English</label><textarea id="translator-source" maxlength="6000" rows="5" placeholder="Enter English text…" required></textarea>
+    <div class="translator-actions"><span id="translator-count">0 / 6,000</span><button id="translator-cancel" type="button" hidden>Cancel</button><button id="translator-submit" type="submit">Translate to Kiswahili</button></div></form>
+    <p id="translator-status" role="status"></p>
+    <details id="translation-history"><summary>Saved translations</summary>
+      <label class="sr-only" for="translation-search">Search saved translations</label><input id="translation-search" type="search" maxlength="200" placeholder="Search English or Kiswahili…">
+      <p id="translation-history-status" role="status"></p><div id="translation-history-list"></div><button id="translation-history-more" type="button" hidden>Load more</button>
+    </details>
+    <section id="translator-result" hidden aria-label="Kiswahili translation"><h3>Kiswahili</h3><div id="translator-output" lang="sw"></div><div id="translator-tools" class="message-tools"></div><p class="voice-help">Read aloud and MP3 use a Kiswahili voice. AI translations may need review.</p></section>
+  </dialog>
+  <dialog id="speech-dialog" aria-labelledby="speech-dialog-title">
+    <h2 id="speech-dialog-title">Voice settings</h2><p class="voice-help">Free Kenyan English and Kiswahili voices, plus your device voices. Changes apply to the next section.</p>
+    <label for="speech-voice">Voice</label><select id="speech-voice"><option value="">System default</option></select>
+    <label for="speech-rate">Speed <output id="speech-rate-value">1.0×</output></label><input id="speech-rate" type="range" min="0.5" max="2" step="0.1" value="1">
+    <label for="speech-pitch">Pitch <output id="speech-pitch-value">1.0</output></label><input id="speech-pitch" type="range" min="0" max="2" step="0.1" value="1">
+    <label for="speech-volume">Volume <output id="speech-volume-value">100%</output></label><input id="speech-volume" type="range" min="0" max="1" step="0.05" value="1">
+    <p class="voice-help">Online voices need internet access and send the selected response text to Microsoft. No API key is needed. Voice selection changes pronunciation; it does not translate the response.</p>
+    <div class="dialog-actions"><button id="speech-settings-close" type="button">Done</button></div>
+  </dialog>
+  <dialog id="rename-dialog"><form id="rename-form"><h2>Rename conversation</h2><label for="chat-title">Title</label><input id="chat-title" maxlength="255" required><div class="dialog-actions"><button type="button" id="cancel-rename">Cancel</button><button type="submit">Save title</button></div></form></dialog>
+  <dialog id="delete-dialog"><form id="delete-form"><h2>Delete conversation?</h2><p>This removes it from your chat history.</p><div class="dialog-actions"><button type="button" id="cancel-delete">Cancel</button><button type="submit" class="danger">Delete</button></div></form></dialog>
+</body>
+</html>
